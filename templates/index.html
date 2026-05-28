@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Diário Oficial AMM-MG</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161e;
+      --border: #1f2433;
+      --accent: #4f7cff;
+      --accent2: #00e5c3;
+      --text: #e8eaf2;
+      --muted: #6b7080;
+      --danger: #ff4f6a;
+      --card-bg: #181b26;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* Grid noise texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,124,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,124,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid var(--border);
+      padding: 24px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-badge {
+      background: var(--accent);
+      color: white;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      padding: 4px 10px;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 6px 100%);
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header span {
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 40px;
+    }
+
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+
+    .field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .field-group { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(79,124,255,0.12);
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    .btn-buscar {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      padding: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-buscar:hover { background: #3d6aee; }
+    .btn-buscar:active { transform: scale(0.99); }
+    .btn-buscar:disabled { background: var(--muted); cursor: not-allowed; }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      min-height: 20px;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .dot.searching {
+      background: var(--accent2);
+      animation: pulse 1s infinite;
+    }
+
+    .dot.done { background: var(--accent2); }
+    .dot.error { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .results-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .results-count {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      color: var(--accent2);
+    }
+
+    .results-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .export-btn {
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .export-btn:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .result-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+      animation: fadeIn 0.3s ease both;
+    }
+
+    .result-item:hover {
+      border-color: var(--accent);
+      background: #1d2030;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-titulo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .result-link a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 11px;
+      opacity: 0.8;
+      transition: opacity 0.15s;
+    }
+
+    .result-link a:hover { opacity: 1; text-decoration: underline; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .tag-paginas {
+      font-size: 10px;
+      background: rgba(79,124,255,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(79,124,255,0.25);
+      padding: 2px 8px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">AMM-MG</div>
+  <h1>Diário Oficial</h1>
+  <span>Buscador v2.0</span>
+</header>
+
+<main>
+  <p class="hero-sub">Pesquisa completa — todas as páginas, todos os resultados</p>
+
+  <div class="search-card">
+    <div class="field-group">
+      <div class="field full">
+        <label>Palavras-chave</label>
+        <input id="palavras" type="text" placeholder="ex: licitação, contrato, decreto  (separe por vírgula)"/>
+      </div>
+      <div class="field">
+        <label>Data início</label>
+        <input id="data_inicio" type="text" placeholder="dd/mm/aaaa"/>
+      </div>
+      <div class="field">
+        <label>Data fim</label>
+        <input id="data_fim" type="text" placeholder="dd/mm/aaaa"/>
+      </div>
+    </div>
+    <button class="btn-buscar" id="btnBuscar" onclick="buscar()">Buscar</button>
+  </div>
+
+  <div class="status-bar" id="statusBar">
+    <div class="dot" id="statusDot"></div>
+    <span id="statusText">Aguardando busca...</span>
+  </div>
+
+  <div id="resultsSection" style="display:none">
+    <div class="results-header">
+      <span class="results-count" id="totalCount">0</span>
+      <span class="results-label">resultados encontrados</span>
+      <button class="export-btn" onclick="exportarCSV()">↓ Exportar CSV</button>
+    </div>
+    <div class="result-list" id="resultList"></div>
+  </div>
+</main>
+
+<script>
+  let todosResultados = [];
+
+  async function buscar() {
+    const palavras = document.getElementById('palavras').value.trim();
+    const dataInicio = document.getElementById('data_inicio').value.trim();
+    const dataFim = document.getElementById('data_fim').value.trim();
+
+    if (!palavras) {
+      setStatus('error', 'Informe ao menos uma palavra-chave.');
+      return;
+    }
+
+    const btn = document.getElementById('btnBuscar');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Buscando todas as páginas...';
+
+    document.getElementById('resultsSection').style.display = 'none';
+    setStatus('searching', 'Buscando — isso pode levar alguns segundos...');
+
+    try {
+      const params = new URLSearchParams({ palavras, data_inicio: dataInicio, data_fim: dataFim });
+      const resp = await fetch(`/buscar?${params}`);
+      const data = await resp.json();
+
+      todosResultados = data.resultados;
+      renderResultados(todosResultados);
+      setStatus('done', `Busca concluída — ${data.total} resultado(s) encontrado(s).`);
+    } catch (e) {
+      setStatus('error', 'Erro ao conectar com o servidor.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Buscar';
+    }
+  }
+
+  function renderResultados(resultados) {
+    const section = document.getElementById('resultsSection');
+    const list = document.getElementById('resultList');
+    const count = document.getElementById('totalCount');
+
+    count.textContent = resultados.length;
+    list.innerHTML = '';
+
+    if (resultados.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">🔍</div>Nenhum resultado encontrado para os filtros informados.</div>`;
+    } else {
+      resultados.forEach((r, i) => {
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.style.animationDelay = `${Math.min(i * 20, 400)}ms`;
+        item.innerHTML = `
+          <div class="result-titulo">${r.titulo}</div>
+          <div class="result-link"><a href="${r.link}" target="_blank">${r.link}</a></div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    section.style.display = 'block';
+  }
+
+  function setStatus(type, msg) {
+    const dot = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    dot.className = 'dot ' + type;
+    text.textContent = msg;
+  }
+
+  function exportarCSV() {
+    if (!todosResultados.length) return;
+    const linhas = ['Título,Link'];
+    todosResultados.forEach(r => {
+      const titulo = `"${r.titulo.replace(/"/g, '""')}"`;
+      linhas.push(`${titulo},${r.link}`);
+    });
+    const blob = new Blob([linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'resultados_diario_amm.csv';
+    a.click();
+  }
+
+  // Enter para buscar
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') buscar();
+  });
+</script>
+</body>
+</html>
